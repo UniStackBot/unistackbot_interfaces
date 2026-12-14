@@ -24,23 +24,32 @@ flowchart LR
 
 | 类别 | 接口定义 | 典型话题 / 服务名 | 用途 |
 |---|---|---|---|
-| **控制命令** | [Command.msg](unistackbot_interface/msg/Command.msg) | `/<controller>/command` | 实时流式控制入口（支持 `cmd_type=0` 关节弧度流 `joint_targets`/`values`，以及 `cmd_type=12` 多通道直推 `direct_refs`） |
-| **多通道参考** | [InterfaceReference.msg](unistackbot_interface/msg/InterfaceReference.msg) | 嵌套于 `Command.direct_refs` | 逐资源指定 `position`/`velocity`/`effort` 通道与前馈标志，支持混通道与非机械臂形态 |
-| **命令身份** | [ControlIdentity.msg](unistackbot_interface/msg/ControlIdentity.msg) | 嵌套于 `Command.identity` | `request_id`、`session_id`、`source_sequence`、`mode_epoch`、`valid_for_ns`（显式 TTL 防陈旧命令） |
-| **宿主遥测** | [ControlState.msg](unistackbot_interface/msg/ControlState.msg) | `/<controller>/state` | 锚定状态、`observation_names`/`observation_values`、保护/急停锁存原因、停止阶段与最近回执 |
-| **事务提交** | [SubmitCommand.srv](unistackbot_interface/srv/SubmitCommand.srv) | `/<controller>/submit_command` | 与 `/<controller>/command` 共用同一受理器，同步返回受理结果与 `reason_code` |
-| **回执查询** | [CommandReceipt.srv](unistackbot_interface/srv/CommandReceipt.srv) | `/<controller>/command_receipt` | 按 `request_id` 查询命令受理/执行回执账本 |
-| **安全急停** | [EmergencyStop.srv](unistackbot_interface/srv/EmergencyStop.srv) | `/<controller>/emergency_stop` | 不断使能逐资源急停（`enable=true` 锁存并拒收新控，返回 `reason_code=13`；`false` 仅撤除激活态，不自动解闩） |
-| **安全恢复** | [Recover.srv](unistackbot_interface/srv/Recover.srv) | `/<controller>/recover` | 两步恢复的第二步：确认撤除急停后清保护并按当前实测位置重新锚定 |
-| **整机告警** | [SystemAlert.msg](unistackbot_interface/msg/SystemAlert.msg) | `/supervisor/alerts` | 聚合多控制器（HOST）、逐关节失鲜（DEVICE）与总线状态（BUS）三域整机健康告警 |
+| **控制命令** | [Command.msg](msg/Command.msg) | `/<controller>/command` | 实时流式控制入口（支持 `cmd_type=0` 关节弧度流 `joint_targets`/`values`，以及 `cmd_type=12` 多通道直推 `direct_refs`） |
+| **多通道参考** | [InterfaceReference.msg](msg/InterfaceReference.msg) | 嵌套于 `Command.direct_refs` | 逐资源指定 `position`/`velocity`/`effort` 通道与前馈标志，支持混通道与非机械臂形态 |
+| **命令身份** | [ControlIdentity.msg](msg/ControlIdentity.msg) | 嵌套于 `Command.identity` | `request_id`、`session_id`、`source_sequence`、`mode_epoch`、`valid_for_ns`（显式 TTL 防陈旧命令） |
+| **宿主遥测** | [ControlState.msg](msg/ControlState.msg) | `/<controller>/state` | 锚定状态、`observation_names`/`observation_values`、保护/急停锁存原因、停止阶段与最近回执 |
+| **事务提交** | [SubmitCommand.srv](srv/SubmitCommand.srv) | `/<controller>/submit_command` | 与 `/<controller>/command` 共用同一受理器，同步返回受理结果与 `reason_code` |
+| **回执查询** | [CommandReceipt.srv](srv/CommandReceipt.srv) | `/<controller>/command_receipt` | 按 `request_id` 查询命令受理/执行回执账本 |
+| **安全急停** | [EmergencyStop.srv](srv/EmergencyStop.srv) | `/<controller>/emergency_stop` | 不断使能逐资源急停（`enable=true` 锁存并拒收新控，返回 `reason_code=13`；`false` 仅撤除激活态，不自动解闩） |
+| **安全恢复** | [Recover.srv](srv/Recover.srv) | `/<controller>/recover` | 两步恢复的第二步：确认撤除急停后清保护并按当前实测位置重新锚定 |
+| **整机告警** | [SystemAlert.msg](msg/SystemAlert.msg) | `/supervisor/alerts` | 聚合多控制器（HOST）、逐关节失鲜（DEVICE）与总线状态（BUS）三域整机健康告警 |
 
 ### 2. 扩展任务与兼容接口
 
-- **规划与末端扩展**：[EndEffectorTarget.msg](unistackbot_interface/msg/EndEffectorTarget.msg)、[EndEffectorOffset.msg](unistackbot_interface/msg/EndEffectorOffset.msg)、[PlanStatus.msg](unistackbot_interface/msg/PlanStatus.msg)、[PlanFinalState.msg](unistackbot_interface/msg/PlanFinalState.msg)、[JointPlan.action](unistackbot_interface/action/JointPlan.action)、[CartesianPlan.action](unistackbot_interface/action/CartesianPlan.action)、[CartesianPlanOffset.action](unistackbot_interface/action/CartesianPlanOffset.action)
-- **状态与扩展服务**：[MotorStatus.msg](unistackbot_interface/msg/MotorStatus.msg)、[RobotStatus.msg](unistackbot_interface/msg/RobotStatus.msg)、[WrenchStatus.msg](unistackbot_interface/msg/WrenchStatus.msg)、[WheelTwist.msg](unistackbot_interface/msg/WheelTwist.msg)、[SetControlMode.srv](unistackbot_interface/srv/SetControlMode.srv)、[SetMotorInhibitPolicy.srv](unistackbot_interface/srv/SetMotorInhibitPolicy.srv)、[GetMotorInhibitPolicy.srv](unistackbot_interface/srv/GetMotorInhibitPolicy.srv)、[LookupTransform.srv](unistackbot_interface/srv/LookupTransform.srv) 等
-- **共享 C++ 头文件**：[error_codes.hpp](unistackbot_interface/include/unistackbot_interface/error_codes.hpp)（三域 `ErrCode` 枚举）、[joint_capacity.hpp](unistackbot_interface/include/unistackbot_interface/joint_capacity.hpp)、[robot_command.hpp](unistackbot_interface/include/unistackbot_interface/robot_command.hpp)、[robot_feedback.hpp](unistackbot_interface/include/unistackbot_interface/robot_feedback.hpp)、[sim_result.hpp](unistackbot_interface/include/unistackbot_interface/sim_result.hpp)
+- **规划与末端扩展**：[EndEffectorTarget.msg](msg/EndEffectorTarget.msg)、[EndEffectorOffset.msg](msg/EndEffectorOffset.msg)、[PlanStatus.msg](msg/PlanStatus.msg)、[PlanFinalState.msg](msg/PlanFinalState.msg)、[JointPlan.action](action/JointPlan.action)、[CartesianPlan.action](action/CartesianPlan.action)、[CartesianPlanOffset.action](action/CartesianPlanOffset.action)
+- **状态与扩展服务**：[MotorStatus.msg](msg/MotorStatus.msg)、[RobotStatus.msg](msg/RobotStatus.msg)、[WrenchStatus.msg](msg/WrenchStatus.msg)、[WheelTwist.msg](msg/WheelTwist.msg)、[SetControlMode.srv](srv/SetControlMode.srv)、[SetMotorInhibitPolicy.srv](srv/SetMotorInhibitPolicy.srv)、[GetMotorInhibitPolicy.srv](srv/GetMotorInhibitPolicy.srv)、[LookupTransform.srv](srv/LookupTransform.srv) 等
+- **共享 C++ 头文件**：[error_codes.hpp](include/unistackbot_interface/error_codes.hpp)（三域 `ErrCode` 枚举）、[joint_capacity.hpp](include/unistackbot_interface/joint_capacity.hpp)、[robot_command.hpp](include/unistackbot_interface/robot_command.hpp)、[robot_feedback.hpp](include/unistackbot_interface/robot_feedback.hpp)、[sim_result.hpp](include/unistackbot_interface/sim_result.hpp)
 
 ---
+
+### 3. C++ 契约
+
+[RobotFeedback](include/unistackbot_interface/robot_feedback.hpp) 分开记录命令模式、设备状态和逐轴故障掩码。[RobotCommand](include/unistackbot_interface/robot_command.hpp) 携带模式、步长限制和冗余偏好。冗余类型来自 unistackbot_contract。可在本仓根目录直接验证布局。
+
+```bash
+g++ -std=c++17 -Iinclude -I../unistackbot_common/unistackbot_contract/include test_contract.cpp -o /tmp/test_interface
+/tmp/test_interface
+```
 
 ## 二、快速构建与验证
 
@@ -48,8 +57,8 @@ flowchart LR
 
 ```bash
 mkdir -p ws/src && cd ws/src
-git clone -b unistackbot_22.04 git@github.com:UniStackBot/unistackbot_common.git
-git clone -b unistackbot_22.04 git@github.com:UniStackBot/unistackbot_interfaces.git
+git clone -b unistackbot_22.04 https://github.com/UniStackBot/unistackbot_common.git
+git clone -b unistackbot_22.04 https://github.com/UniStackBot/unistackbot_interfaces.git
 
 cd ..
 source /opt/ros/humble/setup.bash
@@ -86,15 +95,13 @@ from unistackbot_interface.srv import EmergencyStop, Recover, SubmitCommand
 unistackbot_interfaces/
 ├── LICENSE
 ├── README.md
-└── unistackbot_interface/
-    ├── CMakeLists.txt
-    ├── package.xml
-    ├── README.md
-    ├── include/unistackbot_interface/  # 共享错误码与契约头文件
-    ├── msg/                            # 18 个 ROS 2 消息定义
-    ├── srv/                            # 12 个 ROS 2 服务定义
-    ├── action/                         # 3 个 ROS 2 动作定义
-    └── test_contract.cpp               # 接口结构静态布局单测
+├── CMakeLists.txt
+├── package.xml
+├── include/unistackbot_interface/  # 共享错误码与契约头文件
+├── msg/                            # 18 个 ROS 2 消息定义
+├── srv/                            # 12 个 ROS 2 服务定义
+├── action/                         # 3 个 ROS 2 动作定义
+└── test_contract.cpp               # 接口结构静态布局单测
 ```
 
 ---

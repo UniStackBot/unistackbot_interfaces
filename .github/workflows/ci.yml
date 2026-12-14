@@ -1,0 +1,41 @@
+name: CI
+"on":
+  push:
+    branches: [unistackbot_22.04]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-22.04
+    container: ros:humble-ros-base
+    defaults:
+      run:
+        shell: bash
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 2
+      MAKEFLAGS: -j2
+    steps:
+      - name: Install dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends git build-essential python3-colcon-common-extensions ros-humble-ament-lint-auto ros-humble-ament-lint-common ros-humble-rosidl-default-generators
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: src/unistackbot_interfaces
+      - name: Check local Markdown links
+        run: |
+          python3 src/unistackbot_interfaces/.github/check_links.py
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: src/unistackbot_common
+          repository: UniStackBot/unistackbot_common
+          ref: unistackbot_22.04
+      - name: Build interfaces and check contract
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --packages-up-to unistackbot_interface
+          source install/setup.bash
+          ctest --test-dir build/unistackbot_interface -R '^interface_contract$' --no-tests=error --output-on-failure

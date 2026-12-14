@@ -4,8 +4,8 @@
   <name>unistackbot_interface</name>
   <version>0.1.0</version>
   <description>UniStackBot 公共接口定义：跨包/跨仓库共享的消息、服务与契约类型（单一事实源）。</description>
-  <maintainer email="todo@todo.todo">UniStackBot</maintainer>
-  <license>TODO: Declaration of license</license>
+  <maintainer email="maintainers@unistackbot.org">UniStackBot Maintainers</maintainer>
+  <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>action_msgs</depend>
