@@ -13,53 +13,32 @@ find_package(geometry_msgs REQUIRED)
 find_package(unistackbot_contract REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 
-# 接口定义目录:
-#   msg/   话题与服务字段定义 (rosidl 生成 C++/Python 类型)
-#   srv/ + action/
-# 纯 C++ 共享头 (非 rosidl) 放 include/unistackbot_interface/, 由 headers 目标导出
-# mos_sdk_msgs 全量吸收 (2026-11-02 用户裁决: 吸收入本包, 后续融合为一仓)——外部 /sdk
-# 调用方类型面 = 本包单一事实源; SetControlMode 为吸收版 (int8 常量与 mos 对齐)。
+# Public messages and services
 set(INTERFACE_FILES
-	msg/CartesianControl.msg
-	msg/JointCommand.msg
-	msg/CartesianMotionStatus.msg
-	msg/SystemAlert.msg
-	msg/CollisionStatus.msg
-	msg/MotorInhibitPolicy.msg
-	msg/MotorStatus.msg
-	msg/PlanStatus.msg
-	msg/RobotStatus.msg
-	msg/WheelTwist.msg
-	msg/WrenchStatus.msg
-	srv/SetControlMode.srv
-	srv/EmergencyStop.srv
-	srv/SetTcpOffset.srv
-	srv/LookupTransform.srv
-	srv/TransformPose.srv
-	srv/LookupCurrentTransform.srv
-	srv/TransformCurrentPose.srv
-	srv/SetMotorInhibitPolicy.srv
-	srv/GetMotorInhibitPolicy.srv
-	action/JointPlan.action
-	action/CartesianPlan.action
-	action/CartesianPlanOffset.action
-	# D3-PAR 宿主内部 IDL (自 robot_control_interfaces 合并, 单一事实源)
-	msg/ControlIdentity.msg
-	msg/EndEffectorTarget.msg
-	msg/EndEffectorOffset.msg
-	msg/InterfaceReference.msg
-	msg/Command.msg
-	msg/PlanFinalState.msg
-	msg/ControlState.msg
-	srv/SubmitCommand.srv
-	srv/CommandReceipt.srv
-	srv/Recover.srv
+    msg/CollisionStatus.msg
+    msg/Command.msg
+    msg/ControlIdentity.msg
+    msg/ControlState.msg
+    msg/EndEffectorOffset.msg
+    msg/EndEffectorTarget.msg
+    msg/InterfaceReference.msg
+    msg/MotorStatus.msg
+    msg/PlanFinalState.msg
+    msg/PlanStatus.msg
+    msg/RobotStatus.msg
+    msg/SystemAlert.msg
+    msg/WheelTwist.msg
+    msg/WrenchStatus.msg
+    srv/CommandReceipt.srv
+    srv/EmergencyStop.srv
+    srv/Recover.srv
+    srv/SubmitCommand.srv
 )
 if(INTERFACE_FILES)
 	rosidl_generate_interfaces(${PROJECT_NAME} ${INTERFACE_FILES}
-		DEPENDENCIES std_msgs geometry_msgs action_msgs builtin_interfaces
+		DEPENDENCIES std_msgs geometry_msgs builtin_interfaces
 	)
-	ament_export_dependencies(rosidl_default_runtime action_msgs)
+	ament_export_dependencies(rosidl_default_runtime)
 endif()
 
 # rosidl exports its own generated include root. Export handwritten headers

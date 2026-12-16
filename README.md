@@ -1,6 +1,8 @@
 # unistackbot_interfaces
 
-**UniStackBot 生态的统一 ROS 2 接口契约仓库**：集中定义上层应用（Python / C++ / VLA / RL / SDK / 监控面板）与底层控制框架 `UnifiedController`、`supervisor_node` 之间通信的全部 ROS 2 `.msg`、`.srv`、`.action` 与共享错误码头文件。
+[UniStackBot](https://github.com/UniStackBot/UniStackBot) 以机器人模型和统一控制契约为基础，以纯 C++ 实时控制为核心。本仓负责 ROS 2 消息与服务。详见 [v0.0.1 变更记录](CHANGELOG.md)。
+
+**UniStackBot 生态的统一 ROS 2 接口契约仓库**：集中定义上层应用（Python / C++ / VLA / RL / SDK / 监控面板）与底层控制框架 `UnifiedController`、`supervisor_node` 之间通信的全部 ROS 2 `.msg`、`.srv` 与共享错误码头文件。
 
 本仓库已彻底脱离运动学/KDL/URDF 与仿真依赖，**内部仅依赖 [unistackbot_common](https://github.com/UniStackBot/unistackbot_common) 中的 `unistackbot_contract`**。只需要订阅机器人状态、发送控制指令、触发急停或读取整机告警的上层客户端，只需拉取本仓与 `unistackbot_common` 即可编译，无需拉取控制框架或模型资产。
 
@@ -34,10 +36,17 @@ flowchart LR
 | **安全恢复** | [Recover.srv](srv/Recover.srv) | `/<controller>/recover` | 两步恢复的第二步：确认撤除急停后清保护并按当前实测位置重新锚定 |
 | **整机告警** | [SystemAlert.msg](msg/SystemAlert.msg) | `/supervisor/alerts` | 聚合多控制器（HOST）、逐关节失鲜（DEVICE）与总线状态（BUS）三域整机健康告警 |
 
-### 2. 扩展任务与兼容接口
+### 2. v0.0.1 接口清单
 
-- **规划与末端扩展**：[EndEffectorTarget.msg](msg/EndEffectorTarget.msg)、[EndEffectorOffset.msg](msg/EndEffectorOffset.msg)、[PlanStatus.msg](msg/PlanStatus.msg)、[PlanFinalState.msg](msg/PlanFinalState.msg)、[JointPlan.action](action/JointPlan.action)、[CartesianPlan.action](action/CartesianPlan.action)、[CartesianPlanOffset.action](action/CartesianPlanOffset.action)
-- **状态与扩展服务**：[MotorStatus.msg](msg/MotorStatus.msg)、[RobotStatus.msg](msg/RobotStatus.msg)、[WrenchStatus.msg](msg/WrenchStatus.msg)、[WheelTwist.msg](msg/WheelTwist.msg)、[SetControlMode.srv](srv/SetControlMode.srv)、[SetMotorInhibitPolicy.srv](srv/SetMotorInhibitPolicy.srv)、[GetMotorInhibitPolicy.srv](srv/GetMotorInhibitPolicy.srv)、[LookupTransform.srv](srv/LookupTransform.srv) 等
+| 范围 | 类型 | 接口 |
+|---|---|---|
+| 控制命令及嵌套数据 | msg | Command、ControlIdentity、InterfaceReference、EndEffectorTarget、EndEffectorOffset |
+| 反馈、计划终态与告警 | msg | ControlState、PlanFinalState、SystemAlert |
+| 控制服务 | srv | SubmitCommand、CommandReceipt、EmergencyStop、Recover |
+| 通用状态预留及嵌套数据 | msg | RobotStatus、MotorStatus、WrenchStatus、CollisionStatus、WheelTwist、PlanStatus |
+
+共 14 个消息和 4 个服务。预留类型可用于产品集成，框架不保证为每个类型发布话题。仿真包自有服务单独统计。
+
 - **共享 C++ 头文件**：[error_codes.hpp](include/unistackbot_interface/error_codes.hpp)（三域 `ErrCode` 枚举）、[joint_capacity.hpp](include/unistackbot_interface/joint_capacity.hpp)、[robot_command.hpp](include/unistackbot_interface/robot_command.hpp)、[robot_feedback.hpp](include/unistackbot_interface/robot_feedback.hpp)、[sim_result.hpp](include/unistackbot_interface/sim_result.hpp)
 
 ---
@@ -98,9 +107,8 @@ unistackbot_interfaces/
 ├── CMakeLists.txt
 ├── package.xml
 ├── include/unistackbot_interface/  # 共享错误码与契约头文件
-├── msg/                            # 18 个 ROS 2 消息定义
-├── srv/                            # 12 个 ROS 2 服务定义
-├── action/                         # 3 个 ROS 2 动作定义
+├── msg/                            # 14 个 ROS 2 消息定义
+├── srv/                            # 4 个 ROS 2 服务定义
 └── test_contract.cpp               # 接口结构静态布局单测
 ```
 
@@ -111,7 +119,7 @@ unistackbot_interfaces/
 | 仓库 | 定位 |
 |---|---|
 | [unistackbot_common](https://github.com/UniStackBot/unistackbot_common) | 零 ROS 实时基础组件与 ABI v5 控制算法契约 |
-| [unistackbot_interfaces](https://github.com/UniStackBot/unistackbot_interfaces)（本仓） | ROS 2 消息、服务与动作定义 |
+| [unistackbot_interfaces](https://github.com/UniStackBot/unistackbot_interfaces)（本仓） | ROS 2 消息与服务定义 |
 | [unistackbot_hardware](https://github.com/UniStackBot/unistackbot_hardware) | 零 ROS 硬件总线、电机协议与安全状态机 |
 | [unistackbot_robots](https://github.com/UniStackBot/unistackbot_robots) | 开源多形态机器人 URDF / MuJoCo 模型资产 |
 | [UniStackBot](https://github.com/UniStackBot/UniStackBot) | 控制框架主仓（UnifiedController、仿真、统一启动与全栈验收） |
