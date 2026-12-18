@@ -23,23 +23,23 @@ namespace unistackbot_interface
  */
 enum class ErrCode : uint16_t
 {
-	NONE = 0,             // 该域该定位正常
+	NONE = 0, // 该域该定位正常
 	// ---- SYSTEM 域 (1-9) ----
-	CM_DEGRADED = 1,      // CM 求解连续失败降级 (DEGRADED 级: 臂保持, 可收新目标)
-	CM_SILENT = 2,        // CM status active 后静默 (DEGRADED 级)
-	EE_DROPOUT = 3,       // /ee_state 断流 (DEGRADED 级: /tf 仍可用)
-	JS_DROPOUT = 4,       // /joint_states 断流 (FAULT 级: 核心反馈丢失)
+	CM_DEGRADED = 1, // CM 求解连续失败降级 (DEGRADED 级: 臂保持, 可收新目标)
+	CM_SILENT = 2,   // CM status active 后静默 (DEGRADED 级)
+	EE_DROPOUT = 3,  // /ee_state 断流 (DEGRADED 级: /tf 仍可用)
+	JS_DROPOUT = 4,  // /joint_states 断流 (FAULT 级: 核心反馈丢失)
 	HOST_ESTOP = 5,
 	HOST_PROTECTION = 6,
 	HOST_SILENT = 7,
 	HOST_FAULT = 8,
 	// ---- BUS 域 (10-19, 真机批次) ----
-	BUS_TIMEOUT = 10,     // 传输超时 (DEGRADED 级: 偶发看趋势)
-	BUS_LINK_DOWN = 11,   // 链路断 (FAULT 级)
+	BUS_TIMEOUT = 10,   // 传输超时 (DEGRADED 级: 偶发看趋势)
+	BUS_LINK_DOWN = 11, // 链路断 (FAULT 级)
 	// ---- DEVICE 域 (20-29 通用 / 30+ 协议特有, 真机批次) ----
 	FEEDBACK_INVALID = 20,
 	// ---- 跨域保留 ----
-	DOMAIN_STALE = 0xFFFE,  // 该域源静默, 死活不明 (恒 FAULT 级)
+	DOMAIN_STALE = 0xFFFE, // 该域源静默, 死活不明 (恒 FAULT 级)
 };
 
 // 每码标准人话 (单一事实源, supervisor 组装 message 用; 消费者可复用)
@@ -47,20 +47,62 @@ enum class ErrCode : uint16_t
 {
 	switch (c)
 	{
-		case ErrCode::NONE: {return "正常";}
-		case ErrCode::CM_DEGRADED: {return "CM 求解连续失败降级";}
-		case ErrCode::CM_SILENT: {return "CM status 静默 (active 后)";}
-		case ErrCode::EE_DROPOUT: {return "/ee_state 断流";}
-		case ErrCode::JS_DROPOUT: {return "/joint_states 断流 (核心反馈)";}
-		case ErrCode::HOST_ESTOP: {return "宿主急停激活或锁存";}
-		case ErrCode::HOST_PROTECTION: {return "宿主保护锁存";}
-		case ErrCode::HOST_SILENT: {return "活跃宿主状态静默";}
-		case ErrCode::HOST_FAULT: {return "宿主算法故障";}
-		case ErrCode::FEEDBACK_INVALID: {return "资源反馈无效或失鲜";}
-		case ErrCode::BUS_TIMEOUT: {return "总线传输超时";}
-		case ErrCode::BUS_LINK_DOWN: {return "总线链路断";}
-		case ErrCode::DOMAIN_STALE: {return "域源静默";}
-		default: {return "?";}
+	case ErrCode::NONE:
+	{
+		return "正常";
+	}
+	case ErrCode::CM_DEGRADED:
+	{
+		return "CM 求解连续失败降级";
+	}
+	case ErrCode::CM_SILENT:
+	{
+		return "CM status 静默 (active 后)";
+	}
+	case ErrCode::EE_DROPOUT:
+	{
+		return "/ee_state 断流";
+	}
+	case ErrCode::JS_DROPOUT:
+	{
+		return "/joint_states 断流 (核心反馈)";
+	}
+	case ErrCode::HOST_ESTOP:
+	{
+		return "宿主急停激活或锁存";
+	}
+	case ErrCode::HOST_PROTECTION:
+	{
+		return "宿主保护锁存";
+	}
+	case ErrCode::HOST_SILENT:
+	{
+		return "活跃宿主状态静默";
+	}
+	case ErrCode::HOST_FAULT:
+	{
+		return "宿主算法故障";
+	}
+	case ErrCode::FEEDBACK_INVALID:
+	{
+		return "资源反馈无效或失鲜";
+	}
+	case ErrCode::BUS_TIMEOUT:
+	{
+		return "总线传输超时";
+	}
+	case ErrCode::BUS_LINK_DOWN:
+	{
+		return "总线链路断";
+	}
+	case ErrCode::DOMAIN_STALE:
+	{
+		return "域源静默";
+	}
+	default:
+	{
+		return "?";
+	}
 	}
 }
 
@@ -70,23 +112,50 @@ enum class ErrCode : uint16_t
 {
 	switch (c)
 	{
-		case ErrCode::NONE: {return 0;}
-		case ErrCode::CM_DEGRADED: {return 1;}
-		case ErrCode::CM_SILENT: {return 1;}
-		case ErrCode::EE_DROPOUT: {return 1;}
-		case ErrCode::HOST_ESTOP:
-		case ErrCode::HOST_PROTECTION:
-		case ErrCode::HOST_SILENT:
-		case ErrCode::HOST_FAULT:
-		case ErrCode::FEEDBACK_INVALID:
-		case ErrCode::JS_DROPOUT: {return 3;}
-		case ErrCode::BUS_TIMEOUT: {return 1;}
-		case ErrCode::BUS_LINK_DOWN: {return 3;}
-		case ErrCode::DOMAIN_STALE: {return 3;}
-		default: {return 3;}   // 未知码保守按 FAULT 级 (宁误停不误跑)
+	case ErrCode::NONE:
+	{
+		return 0;
+	}
+	case ErrCode::CM_DEGRADED:
+	{
+		return 1;
+	}
+	case ErrCode::CM_SILENT:
+	{
+		return 1;
+	}
+	case ErrCode::EE_DROPOUT:
+	{
+		return 1;
+	}
+	case ErrCode::HOST_ESTOP:
+	case ErrCode::HOST_PROTECTION:
+	case ErrCode::HOST_SILENT:
+	case ErrCode::HOST_FAULT:
+	case ErrCode::FEEDBACK_INVALID:
+	case ErrCode::JS_DROPOUT:
+	{
+		return 3;
+	}
+	case ErrCode::BUS_TIMEOUT:
+	{
+		return 1;
+	}
+	case ErrCode::BUS_LINK_DOWN:
+	{
+		return 3;
+	}
+	case ErrCode::DOMAIN_STALE:
+	{
+		return 3;
+	}
+	default:
+	{
+		return 3;
+	} // 未知码保守按 FAULT 级 (宁误停不误跑)
 	}
 }
 
-}  // namespace unistackbot_interface
+} // namespace unistackbot_interface
 
-#endif  // UNISTACKBOT_INTERFACE__ERROR_CODES_HPP_
+#endif // UNISTACKBOT_INTERFACE__ERROR_CODES_HPP_

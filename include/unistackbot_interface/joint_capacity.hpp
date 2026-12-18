@@ -29,5 +29,5 @@ namespace unistackbot_interface
 //     触发器=>32 关节机型立项, 逐控制器按 ros2_control 主流改造。
 inline constexpr uint32_t kMaxJoints = 32;
 
-}  // namespace unistackbot_interface
-#endif  // UNISTACKBOT_INTERFACE__JOINT_CAPACITY_HPP_
+} // namespace unistackbot_interface
+#endif // UNISTACKBOT_INTERFACE__JOINT_CAPACITY_HPP_

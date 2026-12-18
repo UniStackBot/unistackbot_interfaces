@@ -8,12 +8,12 @@
 #ifndef UNISTACKBOT_INTERFACE__ROBOT_COMMAND_HPP_
 #define UNISTACKBOT_INTERFACE__ROBOT_COMMAND_HPP_
 
+#include "unistackbot_contract/redundancy.hpp"
+#include "unistackbot_interface/joint_capacity.hpp"
+
 #include <array>
 #include <cstdint>
 #include <type_traits>
-
-#include "unistackbot_contract/redundancy.hpp"
-#include "unistackbot_interface/joint_capacity.hpp"
 
 namespace unistackbot_interface
 {
@@ -38,16 +38,16 @@ namespace unistackbot_interface
  */
 enum class CmdMode : uint8_t
 {
-	NONE = 0,        // 无命令: 消费端保持现状 (零初始化帧的安全默认; seq 陈旧看门狗同义)
-	CSP = 1,         // 周期同步位置 (CiA402 0x6060=8): 主载荷 position[];
-	                 //   velocity[]/effort[] 可作前馈 (对应 v-ff/t-ff 对象)
-	CSV = 2,         // 周期同步速度 (0x6060=9): 主载荷 velocity[]; effort[] 可作前馈
-	CST = 3,         // 周期同步力矩 (0x6060=10): 主载荷 effort[]
-	                 //   (CiA402 称 torque, ROS 称 effort, 同一物理量 N·m)
-	MIT = 4,         // MIT 模式 (Mini Cheetah 执行器命令格式, 电机行业通用名):
-	                 //   τ = kp·(q_des−q) + kd·(q̇_des−q̇) + τ_ff —— 控制理论即关节阻抗式;
-	                 //   主载荷 = position[] + velocity[](前馈) + effort[](前馈) + kp[]/kd[]
-	                 //   (协作二期柔顺 / RL policy 输出的标准命令形态)
+	NONE = 0, // 无命令: 消费端保持现状 (零初始化帧的安全默认; seq 陈旧看门狗同义)
+	CSP = 1,  // 周期同步位置 (CiA402 0x6060=8): 主载荷 position[];
+			//   velocity[]/effort[] 可作前馈 (对应 v-ff/t-ff 对象)
+	CSV = 2,  // 周期同步速度 (0x6060=9): 主载荷 velocity[]; effort[] 可作前馈
+	CST = 3,  // 周期同步力矩 (0x6060=10): 主载荷 effort[]
+			//   (CiA402 称 torque, ROS 称 effort, 同一物理量 N·m)
+	MIT = 4,  // MIT 模式 (Mini Cheetah 执行器命令格式, 电机行业通用名):
+			//   τ = kp·(q_des−q) + kd·(q̇_des−q̇) + τ_ff —— 控制理论即关节阻抗式;
+			//   主载荷 = position[] + velocity[](前馈) + effort[](前馈) + kp[]/kd[]
+			//   (协作二期柔顺 / RL policy 输出的标准命令形态)
 };
 
 /*
@@ -58,20 +58,20 @@ enum class CmdMode : uint8_t
  */
 struct RobotCommand
 {
-	uint64_t seq{};                                  // 写次数单调递增
-	double stamp_s{};                                // steady_clock 域时戳 (秒)
-	CmdMode mode{CmdMode::NONE};                     // 命令模式 (默认无命令 = 零初始化即安全)
-	uint32_t joint_count{};                          // 有效关节数 (<= kMaxJoints)
-	std::array<uint8_t, kMaxJoints> mask{};          // 关节 i 生效 = 1
-	std::array<double, kMaxJoints> position{};       // 目标位置 [rad]
-	std::array<double, kMaxJoints> velocity{};       // 目标速度 [rad/s]
-	std::array<double, kMaxJoints> effort{};         // 目标力矩 [N·m]
-	std::array<double, kMaxJoints> max_delta{};      // 每关节步长限幅 (流式安全; 0 = 不限)
-	std::array<double, kMaxJoints> kp{};             // MIT 比例增益 [N·m/rad] (仅 MIT 模式; 0 = 不启用)
-	std::array<double, kMaxJoints> kd{};             // MIT 阻尼增益 [N·m·s/rad] (仅 MIT 模式; 0 = 不启用; ki 有 windup 风险不留)
-	unistackbot_algorithm::RedundancyPreference redundancy{};   // 冗余偏好 (非冗余构型忽略; 类型住算法域)
+	uint64_t seq{};                                           // 写次数单调递增
+	double stamp_s{};                                         // steady_clock 域时戳 (秒)
+	CmdMode mode{CmdMode::NONE};                              // 命令模式 (默认无命令 = 零初始化即安全)
+	uint32_t joint_count{};                                   // 有效关节数 (<= kMaxJoints)
+	std::array<uint8_t, kMaxJoints> mask{};                   // 关节 i 生效 = 1
+	std::array<double, kMaxJoints> position{};                // 目标位置 [rad]
+	std::array<double, kMaxJoints> velocity{};                // 目标速度 [rad/s]
+	std::array<double, kMaxJoints> effort{};                  // 目标力矩 [N·m]
+	std::array<double, kMaxJoints> max_delta{};               // 每关节步长限幅 (流式安全; 0 = 不限)
+	std::array<double, kMaxJoints> kp{};                      // MIT 比例增益 [N·m/rad] (仅 MIT 模式; 0 = 不启用)
+	std::array<double, kMaxJoints> kd{};                      // MIT 阻尼增益 [N·m·s/rad] (仅 MIT 模式; 0 = 不启用; ki 有 windup 风险不留)
+	unistackbot_algorithm::RedundancyPreference redundancy{}; // 冗余偏好 (非冗余构型忽略; 类型住算法域)
 };
 static_assert(std::is_trivially_copyable_v<RobotCommand>, "RobotCommand must be trivially copyable for the lock-free value channel");
 
-}  // namespace unistackbot_interface
-#endif  // UNISTACKBOT_INTERFACE__ROBOT_COMMAND_HPP_
+} // namespace unistackbot_interface
+#endif // UNISTACKBOT_INTERFACE__ROBOT_COMMAND_HPP_

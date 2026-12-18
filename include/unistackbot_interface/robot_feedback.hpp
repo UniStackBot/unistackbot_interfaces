@@ -5,11 +5,11 @@
 #ifndef UNISTACKBOT_INTERFACE__ROBOT_FEEDBACK_HPP_
 #define UNISTACKBOT_INTERFACE__ROBOT_FEEDBACK_HPP_
 
+#include "unistackbot_interface/joint_capacity.hpp"
+
 #include <array>
 #include <cstdint>
 #include <type_traits>
-
-#include "unistackbot_interface/joint_capacity.hpp"
 
 namespace unistackbot_interface
 {
@@ -30,11 +30,11 @@ namespace unistackbot_interface
 // 反馈报告"实际在什么模式", 命令声明"要求什么模式"。状态(使能/故障)不在此, 见 DeviceState。
 enum class RobotMode : uint8_t
 {
-	NONE = 0,       // 未承载控制模式
-	CSP = 1,        // 周期同步位置 (CiA402 0x6060=8)
-	CSV = 2,        // 周期同步速度 (0x6060=9)
-	CST = 3,        // 周期同步力矩 (0x6060=10)
-	MIT = 4,        // MIT 模式 (Mini Cheetah 执行器命令格式, 即关节阻抗式)
+	NONE = 0, // 未承载控制模式
+	CSP = 1,  // 周期同步位置 (CiA402 0x6060=8)
+	CSV = 2,  // 周期同步速度 (0x6060=9)
+	CST = 3,  // 周期同步力矩 (0x6060=10)
+	MIT = 4,  // MIT 模式 (Mini Cheetah 执行器命令格式, 即关节阻抗式)
 };
 
 // 设备状态 (生命周期/健康) —— 与模式正交的另一维度 (CiA402 statusword 语义的形态盲抽象);
@@ -50,17 +50,17 @@ enum class DeviceState : uint8_t
 
 struct RobotFeedback
 {
-	uint64_t seq{};                                   // 写次数单调递增 (双缓冲生死判据)
-	double stamp_s{};                                 // steady_clock 域时戳 (秒)
-	uint32_t joint_count{};                           // 有效关节数 (<= kMaxJoints)
-	std::array<double, kMaxJoints> position{};        // 关节位置 [rad]
-	std::array<double, kMaxJoints> velocity{};        // 关节速度 [rad/s]
-	std::array<double, kMaxJoints> effort{};          // 关节力矩 [N·m]
-	RobotMode mode{RobotMode::NONE};                  // 实际控制模式 (0x6061 语义)
-	DeviceState state{DeviceState::OFFLINE};          // 设备状态 (与模式正交; 零初始化=离线=安全默认)
-	uint64_t fault_mask{};                            // 轴 i 故障 = bit i (CiA402 fault 语义的家)
+	uint64_t seq{};                            // 写次数单调递增 (双缓冲生死判据)
+	double stamp_s{};                          // steady_clock 域时戳 (秒)
+	uint32_t joint_count{};                    // 有效关节数 (<= kMaxJoints)
+	std::array<double, kMaxJoints> position{}; // 关节位置 [rad]
+	std::array<double, kMaxJoints> velocity{}; // 关节速度 [rad/s]
+	std::array<double, kMaxJoints> effort{};   // 关节力矩 [N·m]
+	RobotMode mode{RobotMode::NONE};           // 实际控制模式 (0x6061 语义)
+	DeviceState state{DeviceState::OFFLINE};   // 设备状态 (与模式正交; 零初始化=离线=安全默认)
+	uint64_t fault_mask{};                     // 轴 i 故障 = bit i (CiA402 fault 语义的家)
 };
 static_assert(std::is_trivially_copyable_v<RobotFeedback>, "RobotFeedback must be trivially copyable for the lock-free value channel");
 
-}  // namespace unistackbot_interface
-#endif  // UNISTACKBOT_INTERFACE__ROBOT_FEEDBACK_HPP_
+} // namespace unistackbot_interface
+#endif // UNISTACKBOT_INTERFACE__ROBOT_FEEDBACK_HPP_
